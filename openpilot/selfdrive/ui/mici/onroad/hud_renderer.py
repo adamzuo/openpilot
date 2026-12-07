@@ -23,6 +23,8 @@ WHEEL_SIZE = 52
 WHEEL_WHITE = rl.Color(255, 255, 255, 255)
 WHEEL_GREEN = rl.Color(0, 255, 64, 255)
 WHEEL_ORANGE = rl.Color(255, 115, 0, 255)
+# C3XL: eGPU 供电电压文字占的高度（给图标让出这一行）
+VOLT_TEXT_H = 30
 
 
 @dataclass(frozen=True)
@@ -159,8 +161,24 @@ class HudRenderer(Widget):
     if alpha < 1e-2:
       return
 
-    pos = rl.Vector2(rect.x + 14, rect.y + rect.height - 10 - icon.height)
+    # C3XL: 图标下留一行，显示 eGPU 供电电压（黄标时用来判断是不是电源不够）
+    volt_size = FONT_SIZES.max_speed
+    volt_h = VOLT_TEXT_H if ui_state.chestnut_state != ChestnutState.LOADING else 0
+    pos = rl.Vector2(rect.x + 14, rect.y + rect.height - 10 - icon.height - volt_h)
     rl.draw_texture_ex(icon, pos, 0.0, 1.0, rl.Color(255, 255, 255, int(255 * opacity * alpha)))
+
+    if volt_h:
+      mv = 0
+      try:
+        if ui_state.sm.valid.get("chestnutState", False):
+          mv = int(ui_state.sm["chestnutState"].supplyVoltage)
+      except Exception:
+        mv = 0
+      volt_txt = f"{mv / 1000.0:.2f}V" if mv else "--"
+      volt_w = measure_text_cached(self._font_medium, volt_txt, volt_size)
+      volt_pos = rl.Vector2(pos.x + icon.width / 2 - volt_w.x / 2, pos.y + icon.height + 1)
+      rl.draw_text_ex(self._font_medium, volt_txt, volt_pos, volt_size, 0,
+                      rl.Color(255, 255, 255, int(255 * opacity * alpha)))
 
   def _draw_steering_wheel(self, rect: rl.Rectangle) -> None:
     engaged = self._status.weight(UIStatus.ENGAGED) + self._status.weight(UIStatus.LAT_ONLY)
