@@ -9,7 +9,6 @@ from openpilot.common.swaglog import cloudlog
 # WARNING: imports outside of constants will not trigger a rebuild
 from openpilot.selfdrive.modeld.constants import index_function, ModelConstants
 from openpilot.selfdrive.controls.radard import _LEAD_ACCEL_TAU
-from openpilot.selfdrive.controls.lib.longitudinal_mpc_lib import c3xl_follow
 
 if __name__ == '__main__':  # generating code
   from acados.acados_template import AcadosModel, AcadosOcp, AcadosOcpSolver
@@ -53,8 +52,8 @@ T_IDXS_LST = [index_function(idx, max_val=MAX_T, max_idx=N) for idx in range(N+1
 T_IDXS = np.array(T_IDXS_LST)
 FCW_IDXS = T_IDXS < 5.0
 T_DIFFS = np.diff(T_IDXS, prepend=[0.])
-COMFORT_BRAKE = c3xl_follow.comfort_brake()   # C3XL: CFD 档决定
-STOP_DISTANCE = c3xl_follow.stop_distance()   # C3XL: CFD 档决定
+COMFORT_BRAKE = 2.5
+STOP_DISTANCE = 6.0
 MIN_X_LEAD_FACTOR = 0.5
 
 # model/radar fusion
@@ -74,11 +73,7 @@ def get_jerk_factor(personality=log.LongitudinalPersonality.standard):
     raise NotImplementedError("Longitudinal personality not supported")
 
 
-def get_T_FOLLOW(personality=log.LongitudinalPersonality.standard, v_ego=None):
-  # C3XL: CFD 档定基础距离，驾驶风格再 ±15% 微调（激进×0.85 / 标准×1.00 / 从容×1.15）
-  _o = c3xl_follow.t_follow_override(v_ego)
-  if _o is not None:
-    return _o * c3xl_follow.personality_factor(personality)
+def get_T_FOLLOW(personality=log.LongitudinalPersonality.standard):
   if personality in (log.LongitudinalPersonality.relaxed, log.LongitudinalPersonality.standard):
     return 1.45
   elif personality==log.LongitudinalPersonality.aggressive:
@@ -335,8 +330,8 @@ class LongitudinalMpc:
 
     return radar_xv
 
-  def update(self, modelV2, radarstate, personality=log.LongitudinalPersonality.standard, v_ego=None):
-    t_follow = get_T_FOLLOW(personality, v_ego if v_ego is not None else self.x0[1])
+  def update(self, modelV2, radarstate, personality=log.LongitudinalPersonality.standard):
+    t_follow = get_T_FOLLOW(personality)
 
     lead_xv_0 = self.process_lead(modelV2.leadsV3[0] if modelV2 is not None else None, radarstate.leadOne)
     lead_xv_1 = self.process_lead(modelV2.leadsV3[1] if modelV2 is not None else None, radarstate.leadTwo)

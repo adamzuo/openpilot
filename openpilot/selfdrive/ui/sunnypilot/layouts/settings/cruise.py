@@ -82,14 +82,6 @@ class CruiseLayout(Widget):
       callback=lambda: self._set_current_panel(PanelType.SLA)
     )
 
-    self.c3xl_follow_profile = option_item_sp(
-      title=tr("CFD 跟车距离"),
-      description=tr("C3XL 跟车距离档位（实时生效）。0原厂 1温和 2居中 3近一 4小紧 5中紧 6大紧。\n⚠️ 4/5/6 低速时距离很近（50km/h 仅 10~12 米），仅建议高速使用。"),
-      param="C3XLFollowProfile",
-      min_value=0, max_value=6, value_change_step=1,
-      label_callback=lambda v: {0: "原厂", 1: "温和", 2: "居中", 3: "近一", 4: "小紧", 5: "中紧", 6: "大紧"}.get(int(v), str(v)),
-      inline=True)
-
     items = [
       self.icbm_toggle,
       self.scc_v_toggle,
@@ -98,7 +90,6 @@ class CruiseLayout(Widget):
       self.custom_acc_short_increment,
       self.custom_acc_long_increment,
       self.sla_settings_button,
-      self.c3xl_follow_profile,
     ]
     return items
 
