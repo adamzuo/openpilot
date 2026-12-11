@@ -161,10 +161,11 @@ class HudRenderer(Widget):
     if alpha < 1e-2:
       return
 
-    # C3XL: 图标下留一行，显示 eGPU 供电电压（黄标时用来判断是不是电源不够）
+    # C3XL: eGPU 状态放【右上角】，图标下方显示供电电压（黄标时判断是不是电源不够）
     volt_size = FONT_SIZES.max_speed
     volt_h = VOLT_TEXT_H if ui_state.chestnut_state != ChestnutState.LOADING else 0
-    pos = rl.Vector2(rect.x + 14, rect.y + rect.height - 10 - icon.height - volt_h)
+    margin = 14
+    pos = rl.Vector2(rect.x + rect.width - icon.width - margin, rect.y + margin)
     rl.draw_texture_ex(icon, pos, 0.0, 1.0, rl.Color(255, 255, 255, int(255 * opacity * alpha)))
 
     if volt_h:
