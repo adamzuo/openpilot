@@ -165,7 +165,16 @@ class HudRenderer(Widget):
     volt_size = FONT_SIZES.max_speed
     volt_h = VOLT_TEXT_H if ui_state.chestnut_state != ChestnutState.LOADING else 0
     margin = 14
+    pad = 6
     pos = rl.Vector2(rect.x + rect.width - icon.width - margin, rect.y + margin)
+
+    # 半透明底衬，避免图标压在路面上看不清
+    bg_w = icon.width + pad * 2
+    bg_h = icon.height + volt_h + pad * 2
+    rl.draw_rectangle_rounded(
+      rl.Rectangle(pos.x - pad, pos.y - pad, bg_w, bg_h), 0.35, 8,
+      rl.Color(0, 0, 0, int(110 * opacity * alpha)))
+
     rl.draw_texture_ex(icon, pos, 0.0, 1.0, rl.Color(255, 255, 255, int(255 * opacity * alpha)))
 
     if volt_h:
