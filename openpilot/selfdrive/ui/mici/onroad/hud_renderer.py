@@ -151,12 +151,16 @@ class HudRenderer(Widget):
       icon = self._txt_chestnut_green
       opacity = 1.0
     else:
-      return
+      # C3XL: 没插底座也画一个灰色的，一眼能看出“是没插”而不是“坏了”
+      icon = self._txt_chestnut
+      opacity = 0.35
 
     if icon is not self._chestnut_icon:
       self._chestnut_fade_time = rl.get_time()
       self._chestnut_icon = icon
-    visible = loading or rl.get_time() - self._chestnut_fade_time < SET_SPEED_PERSISTENCE
+    # 未连接时一直显示灰标（否则 2.5 秒后就淡出，看不到）
+    disconnected = ui_state.chestnut_state == ChestnutState.DISCONNECTED
+    visible = loading or disconnected or rl.get_time() - self._chestnut_fade_time < SET_SPEED_PERSISTENCE
     alpha = self._chestnut_alpha_filter.update(visible)
     if alpha < 1e-2:
       return
