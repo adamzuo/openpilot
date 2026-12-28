@@ -33,7 +33,7 @@ def bsm_blindspot(bsm, secoc):
   if not secoc:
     left = left or (bsm.get("L_LIGHT", 0) > 0)
     right = right or (bsm.get("R_LIGHT", 0) > 0)
-  return left, right
+  return right, left
 
 
 class CarState(CarStateBase):
