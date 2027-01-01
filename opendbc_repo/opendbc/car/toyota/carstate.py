@@ -33,7 +33,7 @@ def bsm_blindspot(bsm, secoc):
   if not secoc:
     left = left or (bsm.get("L_LIGHT", 0) > 0)
     right = right or (bsm.get("R_LIGHT", 0) > 0)
-  return left, right
+  return right, left  # BSM 左右倒置（C3XL 威兰达左右信号相反）
 
 
 class CarState(CarStateBase):
